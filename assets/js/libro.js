@@ -20,6 +20,7 @@
   var AJUSTE_MAXIMO = 1.3;           // ni sube de aquí
   var MINIMO_ULTIMA = .3;            // la última página, al menos así de llena
   var PASO_CRECER = .03;             // a qué saltos se prueba a subir el cuerpo
+  var CAPITULO_REFERENCIA = "capitulo-3"; // su cuerpo de letra manda en todo el libro
 
   var escenario = document.getElementById("escenario");
   var libro     = document.getElementById("libro");
@@ -43,8 +44,10 @@
       id: el.id,
       rotulo: el.getAttribute("data-rotulo"),
       fondo: el.getAttribute("data-fondo"),
+      video: el.getAttribute("data-video"),
       tema: el.getAttribute("data-tema"),
       libre: el.getAttribute("data-paginas") === "libres",
+      propio: el.getAttribute("data-cuerpo") === "propio",
       fondoRuta: null,
       entero: el.classList.contains("capitulo--entero"),
       flujo: el.querySelector(".flujo"),
@@ -64,6 +67,13 @@
     var lienzo = document.createElement("div");
     lienzo.className = "pagina__lienzo";
     pagina.appendChild(lienzo);
+
+    /* El fondo animado, para los capítulos que lo tienen: aquí se calca
+       el fotograma del vídeo, que es uno solo para todas las capas */
+    var video = document.createElement("canvas");
+    video.className = "pagina__video";
+    video.hidden = true;
+    lienzo.appendChild(video);
 
     var velo = document.createElement("div");
     velo.className = "pagina__velo";
@@ -89,6 +99,15 @@
     numero.className = "pagina__folio";
     pagina.appendChild(numero);
 
+    /* En las fichas de libros, aviso de que hay más en la página siguiente */
+    var mas = document.createElement("button");
+    mas.type = "button";
+    mas.className = "pagina__mas";
+    mas.hidden = true;
+    mas.innerHTML = '<span class="pagina__mas-signo" aria-hidden="true"></span>' +
+                    '<span class="pagina__mas-texto">Más traducciones publicadas</span>';
+    pagina.appendChild(mas);
+
     /* Una copia del texto de cada capítulo; solo se ve la que toca */
     var copias = [];
     capitulos.forEach(function (cap, i) {
@@ -104,8 +123,8 @@
     });
 
     return {
-      el: pagina, lienzo: lienzo, velo: velo, ventana: ventana,
-      sombra: sombra, numero: numero, copias: copias, mitad: null, señal: null
+      el: pagina, lienzo: lienzo, video: video, fuente: null, calcado: null, velo: velo, ventana: ventana,
+      sombra: sombra, numero: numero, mas: mas, copias: copias, mitad: null, señal: null
     };
   }
 
@@ -187,7 +206,7 @@
      corte no cae en el mismo sitio en todos los ordenadores; lo que sí es
      igual en todos es que la primera va llena y la segunda nunca se queda
      en una palabra. */
-  function componer(cap, indice) {
+  function componer(cap, indice, fijo) {
     if (cap.entero) {
       cap.total = abierto ? 2 : 1;
       cap.paso = 0;
@@ -214,7 +233,15 @@
       : 0;
     var ajuste = 1;
 
-    if (!cap.libre && medida.total > LIMITE_PAGINAS) {
+    /* Con un cuerpo fijo —el del capítulo de referencia— no se toca la
+       letra: el capítulo ocupa las páginas que le hagan falta. */
+    if (fijo) {
+      ajuste = fijo;
+      aplicar_ajuste(copia, ajuste);
+      medida = medir_capitulo(copia, ancho, alto);
+    }
+
+    if (!fijo && !cap.libre && medida.total > LIMITE_PAGINAS) {
       /* El cuerpo más grande que todavía cabe en el pliego. */
       var cabe = AJUSTE_MINIMO, falta = 1;
       for (var n = 0; n < 7; n++) {
@@ -229,7 +256,7 @@
     }
 
     /* El resto que le toca a la última página, si es que hay más de una */
-    if (!cap.libre && medida.total === LIMITE_PAGINAS &&
+    if (!fijo && !cap.libre && medida.total === LIMITE_PAGINAS &&
         llenado_final(copia, alto) < alto * MINIMO_ULTIMA) {
       for (var e = ajuste + PASO_CRECER; e <= AJUSTE_MAXIMO + 1e-9; e += PASO_CRECER) {
         aplicar_ajuste(copia, e);
@@ -245,6 +272,7 @@
 
     cap.paso = medida.paso;
     cap.total = medida.total;
+    cap.ajuste = ajuste;
 
     copia.style.setProperty("--cabecera-alto", cabecera + "px");
     copia.hidden = estabaOculta;
@@ -271,8 +299,17 @@
     var porPliego = abierto ? 2 : 1;
     var numero = 1;
 
+    /* Toda la letra del libro va al cuerpo del capítulo de referencia
+       (el III): ese se compone primero y los demás heredan su medida.
+       Quedan fuera el de las fichas (data-paginas="libres") y los que
+       llevan data-cuerpo="propio", que se ajustan solos a su pliego. */
+    var ref = -1;
+    capitulos.forEach(function (cap, i) { if (cap.id === CAPITULO_REFERENCIA) ref = i; });
+    if (ref >= 0) componer(capitulos[ref], ref);
+    var cuerpo = ref >= 0 ? capitulos[ref].ajuste : null;
+
     capitulos.forEach(function (cap, i) {
-      componer(cap, i);
+      if (i !== ref) componer(cap, i, cap.libre || cap.propio ? null : cuerpo);
       cap.primera = numero;
       numero += Math.ceil(cap.total / porPliego) * porPliego;
     });
@@ -307,6 +344,108 @@
     return { cap: pl.cap, pag: p };
   }
 
+  /* Los fondos en vídeo. Con el libro abierto va la versión ancha, que
+     cubre el pliego; en el móvil, la vertical. Mientras el vídeo no está
+     listo se ve la foto fija que hay debajo. */
+  var VERSION_VIDEO = 2;   // súbela al cambiar un vídeo, para saltarse la caché
+  function rutaVideo(nombre) {
+    var ancho = libro.classList.contains("libro--abierto");
+    var webm = document.createElement("video").canPlayType('video/webm; codecs="vp9"');
+    return "assets/video/" + nombre + (ancho ? "-ancha" : "") + (webm ? ".webm" : ".mp4") + "?v=" + VERSION_VIDEO;
+  }
+  /* Un solo vídeo por archivo, aunque lo enseñen varias capas: cada una
+     calca en su lienzo el mismo fotograma, y así las dos mitades del
+     pliego (y la hoja que gira) no pueden ir nunca a destiempo. */
+  var peliculas = {};
+
+  function pelicula(ruta) {
+    var v = peliculas[ruta];
+    if (v) return v;
+    v = peliculas[ruta] = document.createElement("video");
+    v.className = "pelicula";
+    v.muted = true;
+    v.loop = true;
+    v.playsInline = true;
+    v.setAttribute("muted", "");
+    v.setAttribute("playsinline", "");
+    v.setAttribute("aria-hidden", "true");
+    v.preload = "auto";
+    v.src = ruta;
+    document.body.appendChild(v);
+    return v;
+  }
+
+  function ponerVideo(capa, nombre) {
+    if (!nombre || quieto) {
+      capa.fuente = null;
+      capa.video.hidden = true;
+      return;
+    }
+    var fuente = pelicula(rutaVideo(nombre));
+    if (capa.fuente !== fuente) {
+      capa.fuente = fuente;
+      capa.calcado = null;
+      /* Hasta el primer fotograma, se ve la foto fija de debajo */
+      capa.video.classList.remove("pagina__video--vivo");
+    }
+    capa.video.hidden = false;
+    rodar();
+  }
+
+  /* El lienzo no necesita más píxeles que el propio vídeo: el navegador
+     lo estira igual que haría con la foto. */
+  function calcar(capa) {
+    var lienzo = capa.video, v = capa.fuente;
+    var ancho = lienzo.clientWidth, alto = lienzo.clientHeight;
+    if (!ancho || !alto || v.readyState < 2 || !v.videoWidth) return;
+
+    var escala = Math.max(ancho / v.videoWidth, alto / v.videoHeight);
+    var reduce = Math.min(1, 1 / escala);
+    var w = Math.round(ancho * reduce), h = Math.round(alto * reduce);
+    if (lienzo.width !== w || lienzo.height !== h) {
+      lienzo.width = w;
+      lienzo.height = h;
+      capa.calcado = null;
+    }
+    if (capa.calcado === v.currentTime) return;
+    capa.calcado = v.currentTime;
+
+    var sw = ancho / escala, sh = alto / escala;
+    lienzo.getContext("2d").drawImage(v,
+      (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh, 0, 0, w, h);
+    lienzo.classList.add("pagina__video--vivo");
+  }
+
+  var rodando = false;
+
+  function rodar() {
+    if (rodando || document.hidden) return;
+    rodando = true;
+    requestAnimationFrame(fotograma);
+  }
+
+  /* Solo corren los vídeos que se están viendo */
+  function fotograma() {
+    var enJuego = [];
+    capas.forEach(function (capa) {
+      if (!capa.fuente || capa.video.hidden) return;
+      if (enJuego.indexOf(capa.fuente) < 0) enJuego.push(capa.fuente);
+      calcar(capa);
+    });
+    Object.keys(peliculas).forEach(function (ruta) {
+      var v = peliculas[ruta];
+      if (enJuego.indexOf(v) < 0) { if (!v.paused) v.pause(); }
+      else if (v.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    });
+    if (!enJuego.length || document.hidden) { rodando = false; return; }
+    requestAnimationFrame(fotograma);
+  }
+
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden) { rodar(); return; }
+    Object.keys(peliculas).forEach(function (ruta) { peliculas[ruta].pause(); });
+  });
+
   function pintar(capa, ref, mitad) {
     var el = capa.el;
     el.classList.toggle("pagina--mitad-izquierda", mitad === "izquierda");
@@ -323,7 +462,9 @@
       el.classList.remove("pagina--portada");
       el.removeAttribute("data-fondo");
       capa.lienzo.style.backgroundImage = "";
+      ponerVideo(capa, null);
       capa.numero.textContent = "";
+      capa.mas.hidden = true;
       return;
     }
 
@@ -334,9 +475,14 @@
     el.classList.toggle("pagina--portada", cap.tema === "papel" && cap.entero);
     el.setAttribute("data-fondo", cap.fondo || "");
     capa.lienzo.style.backgroundImage = cap.fondoRuta ? "url('" + cap.fondoRuta + "')" : "";
+    ponerVideo(capa, cap.video);
 
     capa.copias.forEach(function (c, i) { c.hidden = vacia || i !== ref.cap; });
     capa.numero.textContent = vacia ? "" : cap.primera + ref.pag;
+    /* En la última página que se ve (la derecha, con el libro abierto),
+       mientras queden fichas por delante */
+    capa.mas.hidden = !(cap.libre && !vacia && ref.pag < cap.total - 1 &&
+                        (!abierto || ref.pag % 2 === 1));
 
     if (!vacia && !cap.entero) {
       capa.copias[ref.cap].style.transform = "translateX(" + (-ref.pag * cap.paso) + "px)";
@@ -527,6 +673,7 @@
   });
 
   libro.addEventListener("click", function (e) {
+    if (e.target.closest(".pagina__mas")) { pasar(1); return; }
     var boton = e.target.closest("[data-ir]");
     if (boton) irACapitulo(boton.getAttribute("data-ir"));
   });
@@ -589,7 +736,7 @@
 
   /* ── Imágenes ───────────────────────────────────────────────── */
 
-  var EXTENSIONES = [".jpg", ".jpeg", ".png", ".webp", ".JPG", ".JPEG", ".PNG"];
+  var EXTENSIONES = [".jpg", ".jpeg", ".png", ".webp", ".gif", ".JPG", ".JPEG", ".PNG"];
   var buscadas = {};
 
   /* Busca un archivo probando las extensiones habituales, para que dé igual
@@ -617,9 +764,20 @@
 
   function sinExtension(ruta) { return ruta.replace(/\.[a-z0-9]+$/i, ""); }
 
+  /* Si el fondo tiene versión animada (nombre-animado.gif), se pone en
+     cuanto termina de cargarse; mientras tanto, la foto fija. Quien pide
+     menos movimiento se queda con la foto. */
   capitulos.forEach(function (cap) {
     if (!cap.fondo) return;
+    var animado = false;
     buscarImagen("assets/img/fondos/" + cap.fondo, function (ruta) {
+      if (animado) return;
+      cap.fondoRuta = ruta;
+      asentar(actual, true);
+    });
+    if (quieto) return;
+    buscarImagen("assets/img/fondos/" + cap.fondo + "-animado", function (ruta) {
+      animado = true;
       cap.fondoRuta = ruta;
       asentar(actual, true);
     });
