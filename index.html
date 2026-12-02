@@ -13,23 +13,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23140d09'/%3E%3Cpath d='M7 6h8.4v20H7z' fill='%23c98b5c'/%3E%3Cpath d='M16.6 6H25v20h-8.4z' fill='%23f0e6d8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Ephesis&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/css/estilo.css?v=20261202h">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/estilo.css?v=20261202j">
 <script>document.documentElement.className = 'con-js';</script>
 </head>
 <body>
 
-<!-- La tinta del pergamino: el trazo se come un poco el papel y no sale
-     del todo recto, como escrito con pluma -->
-<svg class="solo-lectores" aria-hidden="true" focusable="false" width="0" height="0">
-  <filter id="tinta" x="-2%" y="-5%" width="104%" height="110%">
-    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="grano"/>
-    <feDisplacementMap in="SourceGraphic" in2="grano" scale="1.3" xChannelSelector="R" yChannelSelector="G" result="trazo"/>
-    <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="3" result="carga"/>
-    <feColorMatrix in="carga" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -.6 1.5" result="mancha"/>
-    <feComposite in="trazo" in2="mancha" operator="in"/>
-  </filter>
-</svg>
 
 <header class="marco marco--alto">
   <button class="marco__rotulo" id="abrirIndice" aria-haspopup="dialog" aria-expanded="false" aria-label="Índice">
@@ -322,14 +311,16 @@
   <article class="capitulo" id="capitulo-6" data-rotulo="VI · El mensaje en la botella" data-fondo="capitulo-6">
     <div class="flujo">
       <div class="pergamino">
-        <header class="portadilla">
-          <p class="portadilla__numero">Capítulo 6</p>
-          <h2 class="portadilla__titulo">El mensaje en la botella</h2>
-        </header>
-        <div class="pergamino__texto">
-          <p>Las olas arrastran la botella hasta la orilla. El traductor se acerca a recogerla. A través del vidrio transparente puede ver un mensaje enrollado… ¿Una puerta a un nuevo mundo?</p>
-          <p>Mándame tu mensaje en una botella&nbsp;a:</p>
-          <p class="botella"><a class="correo" href="#">escríbeme</a></p>
+        <div class="pergamino__hoja">
+          <img class="pergamino__imagen" src="assets/img/pergamino-mensaje.webp" alt="">
+          <div class="solo-lectores">
+            <p>Capítulo 6</p>
+            <h2>El mensaje en la botella</h2>
+            <p>Las olas arrastran la botella hasta la orilla. El traductor se acerca a recogerla. A través del vidrio transparente puede ver un mensaje enrollado… ¿Una puerta a un nuevo mundo?</p>
+            <p>Mándame tu mensaje en una botella a:</p>
+          </div>
+          <!-- El correo ya va escrito en la imagen: el enlace se pone encima -->
+          <a class="correo pergamino__correo" href="#">escríbeme</a>
         </div>
       </div>
       <div class="orilla" aria-hidden="true"></div>
@@ -357,6 +348,6 @@
 
 </div>
 
-<script src="assets/js/libro.js?v=20261202h"></script>
+<script src="assets/js/libro.js?v=20261202j"></script>
 </body>
 </html>

@@ -261,18 +261,6 @@
       medida = medir_capitulo(copia, ancho, alto);
     }
 
-    /* El pergamino tiene la altura de la página: si lo escrito no cabe,
-       se le baja la letra hasta que quepa */
-    var pergamino = copia.querySelector(".pergamino");
-    var escalaPergamino = 1;
-    if (pergamino) {
-      pergamino.style.setProperty("--pergamino-escala", 1);
-      while (escalaPergamino > .55 && pergamino.scrollHeight > pergamino.clientHeight + 1) {
-        escalaPergamino -= .03;
-        pergamino.style.setProperty("--pergamino-escala", escalaPergamino);
-      }
-    }
-
     cap.paso = medida.paso;
     cap.total = medida.total;
     cap.ajuste = ajuste;
@@ -290,8 +278,6 @@
       otra.style.setProperty("--pagina-alto", alto + "px");
       otra.style.setProperty("--cabecera-alto", cabecera + "px");
       aplicar_ajuste(otra, ajuste);
-      var otro = otra.querySelector(".pergamino");
-      if (otro) otro.style.setProperty("--pergamino-escala", escalaPergamino);
     });
   }
 
