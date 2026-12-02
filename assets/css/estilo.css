@@ -1035,11 +1035,11 @@ a{ color: inherit; }
 .entrada p{
   margin: 0 0 1.15rem;
   font-family: var(--texto);
-  font-size: clamp(1.1rem, .5vw + .96rem, 1.34rem);
-  line-height: 1.58;
+  font-size: clamp(1.3rem, .6vw + 1.12rem, 1.62rem);
+  line-height: 1.55;
   font-style: normal;
   color: var(--luz);
-  max-width: 36rem;
+  max-width: 42rem;
 }
 
 .umbral{
@@ -1308,7 +1308,7 @@ a{ color: inherit; }
   .pagina__folio{ display: none; }
   .libro-ficha{ width: 42%; margin: 0 2.5%; }
   .tomo{ width: min(11.5rem, 46%); }
-  .entrada p{ font-size: clamp(1rem, 3.3vw, 1.12rem); margin-bottom: .9rem; }
+  .entrada p{ font-size: clamp(1.15rem, 3.9vw, 1.32rem); margin-bottom: .9rem; }
   .entrada__titular{ font-size: clamp(1.65rem, 5.6vw, 2.1rem); }
   .entrada__ficha{
     font-size: .9rem;
