@@ -14,7 +14,7 @@
 
   --display: "Playfair Display", "Iowan Old Style", Georgia, serif;
   --texto:   "EB Garamond", Georgia, "Times New Roman", serif;
-  --mano:    "Marck Script", "Segoe Print", "Bradley Hand", cursive;
+  --mano:    "Homemade Apple", "Segoe Print", "Bradley Hand", cursive;
 
   --margen:     clamp(1.25rem, 4vw, 4.5rem);
   --riel:       0px;
@@ -1185,10 +1185,10 @@ a{ color: inherit; }
 }
 .pergamino .portadilla__titulo{
   font-family: var(--mano);
-  font-size: calc(clamp(1.7rem, 8.4cqw, 2.9rem) * var(--ajuste, 1));
-  line-height: 1.12;
+  font-size: calc(clamp(1.3rem, 6.4cqw, 2.2rem) * var(--ajuste, 1));
+  line-height: 1.3;
   letter-spacing: 0;
-  word-spacing: -.1em;
+  word-spacing: -.05em;
   color: #24160b;
   text-shadow: none;
 }
@@ -1197,11 +1197,19 @@ a{ color: inherit; }
   margin-block: auto;
   padding-top: 1.2em;
   font-family: var(--mano);
-  font-size: max(1.02em, 4.1cqw);
-  word-spacing: -.12em;
-  color: #2e1d0f;
+  font-size: max(.8em, min(3.6cqw, calc(var(--pagina-alto, 40rem) * .024)));
+  word-spacing: -.04em;
+  color: #2a190c;
 }
-.pergamino__texto p{ margin: 0 0 .7em; line-height: 1.55; text-wrap: pretty; }
+.pergamino__texto p{ margin: 0 0 .6em; line-height: 1.75; text-wrap: pretty; }
+/* Escrito a pulso: la tinta no es uniforme y las líneas no van del todo
+   rectas sobre la hoja */
+.pergamino .portadilla,
+.pergamino__texto{ filter: url(#tinta); }
+.pergamino .portadilla{ transform: rotate(-1.2deg); transform-origin: left top; }
+.pergamino__texto{ transform: rotate(-.7deg); transform-origin: left center; }
+.pergamino__texto p:nth-child(2){ transform: translateX(.25em) rotate(.4deg); }
+.pergamino__texto p:nth-child(3){ transform: rotate(-.5deg); }
 .pergamino .botella{ margin-top: .3em; }
 /* Subrayado a mano alzada, como un trazo de pluma: entra a la izquierda
    casi sin tocar el papel y va cargando tinta hasta acabar grueso. */
