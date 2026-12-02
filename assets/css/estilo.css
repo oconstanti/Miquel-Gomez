@@ -1234,145 +1234,16 @@ a{ color: inherit; }
 .entero--contraportada{ grid-template-columns: minmax(0, 1fr) minmax(0, .68fr); }
 .libro--sencillo .entero--contraportada{ grid-template-columns: 1fr; }
 .libro--sencillo .contraportada{ order: -1; }
-.contraportada{ margin: 0; }
-
-/* Visto por detrás y girado igual que en la portada: lo que asoma por el
-   lado es el canto del libro. Como en un cartoné de verdad, las hojas van
-   metidas entre las dos tapas, que sobresalen un poco por arriba, por
-   abajo y por delante; a cada lado del bloque de hojas se ve el grueso de
-   cada tapa. La charnela de la tapa queda ahora a la derecha. */
-.tomo--dorso .tomo__cuerpo{
-  --grosor: 76px;
-  --carton: calc(var(--grosor) * .06);
-  transform: rotateX(3deg) rotateY(31deg);
-}
-@supports (width: 1cqw){
-  .tomo--dorso .tomo__cuerpo{ --grosor: 21cqw; }
-}
-
-/* Las dos tapas, cada una con su grueso: varias láminas con la misma forma
-   (puntas redondeadas incluidas) apiladas a lo largo del cartón, así el
-   canto sigue la curva de las esquinas como en un cartoné de verdad. */
-.tomo__capa{
-  position: absolute;
-  inset: 0;
-  border-radius: 10px;
-  background: #1f130b;
-  box-shadow: inset 0 0 0 1px rgba(255,228,195,.07);
-}
-.tomo__capa--lejos{
-  transform: translateZ(calc(var(--grosor) / -2 + var(--carton) * var(--k)));
-  background: linear-gradient(to right, #1a0f08, #241509 30%, #160c06);
-}
-.tomo__capa--cerca{
-  transform: translateZ(calc(var(--grosor) / 2 - var(--carton) * var(--k)));
-}
-
-/* El canto de las hojas: cada línea es una hoja. Más oscuro junto a las
-   tapas, que le hacen sombra, y un poco hundido en el medio. */
-.tomo__hojas{
-  position: absolute;
-  top: 1.1%; bottom: 1.1%;
-  left: 1.3%;
-  width: calc(var(--grosor) - var(--carton) * 2);
-  transform-origin: left center;
-  transform: translateZ(calc(var(--grosor) / 2 - var(--carton))) rotateY(90deg);
-  background:
-    linear-gradient(to bottom, rgba(20,10,4,.55), rgba(20,10,4,0) 2.2%, rgba(20,10,4,0) 97.8%, rgba(20,10,4,.55)),
-    linear-gradient(to right, rgba(20,10,4,.5), rgba(20,10,4,.08) 12%, rgba(255,250,240,.06) 50%, rgba(20,10,4,.1) 86%, rgba(20,10,4,.55)),
-    linear-gradient(rgba(60,40,20,.14), rgba(60,40,20,.14)),
-    url("../img/portada/hojas.jpg") 0 0 / 100% 100%;
-}
-.tomo--dorso .tomo__canto{
-  left: 1.3%; right: .8%;
-  height: calc(var(--grosor) - var(--carton) * 2);
-  background:
-    linear-gradient(to bottom, rgba(20,10,4,.5), rgba(20,10,4,0) 14%, rgba(20,10,4,0) 86%, rgba(20,10,4,.5)),
-    linear-gradient(to right, rgba(20,10,4,.35), rgba(20,10,4,0) 6%),
-    url("../img/portada/hojas-cabeza.jpg") 0 0 / 100% 100%;
-}
-/* Con tan poco picado la cabeza apenas se ve, y el navegador la pintaría
-   encima de la tapa: fuera */
-.tomo--dorso .tomo__canto{ display: none; }
-.tomo--dorso .tomo__canto--alto{ top: 1.6%; transform: translateZ(calc(var(--grosor) / 2 - var(--carton))) rotateX(-90deg); }
-.tomo--dorso .tomo__canto--bajo{ bottom: 1.6%; transform: translateZ(calc(var(--grosor) / 2 - var(--carton))) rotateX(90deg); }
-.tomo--dorso .tomo__tapa{ border-radius: 10px; }
-.tomo--dorso .tomo__tapa::after{ transform: scaleX(-1); }
-/* Sombra arriba, donde va el texto, para que se lea sobre la ilustración */
-.tomo--dorso .tomo__tapa::before{
-  background:
-    linear-gradient(to bottom, rgba(8,4,2,.74), rgba(8,4,2,.55) 30%, rgba(8,4,2,.12) 52%, rgba(8,4,2,0) 62%),
-    linear-gradient(to top, rgba(6,3,1,.85), rgba(6,3,1,.5) 11%, rgba(6,3,1,0) 26%);
-}
-
-/* La ilustración de la portada, continuada hacia la izquierda */
-.contraportada__imagen{
-  width: 100%;
+.contraportada{ margin: 0; display: flex; justify-content: center; align-items: center; }
+/* La contracubierta, tal cual: la foto del libro, con el blanco del
+   fondo vuelto transparente para que quede sobre el papel. */
+.contraportada__foto{
   display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: min(78vh, calc(var(--pagina-alto, 78vh) * .95));
 }
-.contraportada__rotulo{
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  padding: 13% 12% 0;
-  font-size: clamp(.55rem, 1.1vw, .85rem);
-  color: #f6ecdc;
-  text-align: center;
-  text-shadow: 0 .05em .4em rgba(6,3,1,.9);
-}
-@supports (font-size: 1cqw){
-  .contraportada__rotulo{ font-size: 3.4cqw; }
-}
-.contraportada__cita{
-  margin: 0;
-  font-family: var(--display);
-  font-style: italic;
-  font-size: 1.35em;
-  line-height: 1.32;
-}
-.contraportada__cita::after{
-  content: "";
-  display: block;
-  width: 22%;
-  height: 1px;
-  margin: 1.4em auto;
-  background: rgba(246,236,220,.45);
-}
-.contraportada__resumen{
-  margin: 0;
-  font-family: var(--texto);
-  font-size: 1.05em;
-  line-height: 1.5;
-  color: rgba(246,236,220,.88);
-}
-.contraportada__autor{
-  position: absolute;
-  left: 9%;
-  bottom: 7.5%;
-  margin: 0;
-  font-family: var(--display);
-  font-size: .8em;
-  letter-spacing: .2em;
-  text-transform: uppercase;
-}
-/* El código de barras, abajo a la derecha */
-.contraportada__codigo{
-  position: absolute;
-  right: 8%;
-  bottom: 5.5%;
-  width: 24%;
-  aspect-ratio: 1.6;
-  background:
-    linear-gradient(#fbf7ef, #fbf7ef) bottom / 100% 22% no-repeat,
-    repeating-linear-gradient(to right,
-      #111 0 1px, #fbf7ef 1px 2px, #111 2px 4px, #fbf7ef 4px 5px,
-      #111 5px 6px, #fbf7ef 6px 8px, #111 8px 9px, #fbf7ef 9px 11px)
-    #fbf7ef;
-  border: .35em solid #fbf7ef;
-  border-bottom-width: .2em;
-  border-radius: 1px;
-  box-shadow: 0 0 0 1px rgba(0,0,0,.25);
-}
+.libro--sencillo .contraportada__foto{ max-height: 60vh; }
 
 /* ───────── Índice ───────── */
 
