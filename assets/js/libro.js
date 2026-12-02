@@ -99,6 +99,15 @@
     numero.className = "pagina__folio";
     pagina.appendChild(numero);
 
+    /* En las fichas de libros, aviso de que hay más en la página siguiente */
+    var mas = document.createElement("button");
+    mas.type = "button";
+    mas.className = "pagina__mas";
+    mas.hidden = true;
+    mas.innerHTML = '<span class="pagina__mas-signo" aria-hidden="true"></span>' +
+                    '<span class="pagina__mas-texto">Más traducciones publicadas</span>';
+    pagina.appendChild(mas);
+
     /* Una copia del texto de cada capítulo; solo se ve la que toca */
     var copias = [];
     capitulos.forEach(function (cap, i) {
@@ -115,7 +124,7 @@
 
     return {
       el: pagina, lienzo: lienzo, video: video, fuente: null, calcado: null, velo: velo, ventana: ventana,
-      sombra: sombra, numero: numero, copias: copias, mitad: null, señal: null
+      sombra: sombra, numero: numero, mas: mas, copias: copias, mitad: null, señal: null
     };
   }
 
@@ -455,6 +464,7 @@
       capa.lienzo.style.backgroundImage = "";
       ponerVideo(capa, null);
       capa.numero.textContent = "";
+      capa.mas.hidden = true;
       return;
     }
 
@@ -469,6 +479,10 @@
 
     capa.copias.forEach(function (c, i) { c.hidden = vacia || i !== ref.cap; });
     capa.numero.textContent = vacia ? "" : cap.primera + ref.pag;
+    /* En la última página que se ve (la derecha, con el libro abierto),
+       mientras queden fichas por delante */
+    capa.mas.hidden = !(cap.libre && !vacia && ref.pag < cap.total - 1 &&
+                        (!abierto || ref.pag % 2 === 1));
 
     if (!vacia && !cap.entero) {
       capa.copias[ref.cap].style.transform = "translateX(" + (-ref.pag * cap.paso) + "px)";
@@ -515,6 +529,10 @@
     rotulo.textContent = capitulos[pl.cap].rotulo;
     /* Los marcos se aclaran cuando el pliego es de papel blanco */
     document.body.classList.toggle("en-papel", capitulos[pl.cap].tema === "papel");
+    /* ¿Quedan fichas de libros más allá de este pliego? */
+    var capEst = capitulos[pl.cap];
+    document.body.classList.toggle("con-mas",
+      capEst.libre && pl.base + (abierto ? 2 : 1) < capEst.total);
     document.body.classList.toggle(
       "en-portada",
       capitulos[pl.cap].tema === "papel" && capitulos[pl.cap].entero
@@ -659,6 +677,7 @@
   });
 
   libro.addEventListener("click", function (e) {
+    if (e.target.closest(".pagina__mas")) { pasar(1); return; }
     var boton = e.target.closest("[data-ir]");
     if (boton) irACapitulo(boton.getAttribute("data-ir"));
   });
