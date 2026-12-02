@@ -20,6 +20,7 @@
   var AJUSTE_MAXIMO = 1.3;           // ni sube de aquí
   var MINIMO_ULTIMA = .3;            // la última página, al menos así de llena
   var PASO_CRECER = .03;             // a qué saltos se prueba a subir el cuerpo
+  var CAPITULO_REFERENCIA = "capitulo-3"; // su cuerpo de letra manda en todo el libro
 
   var escenario = document.getElementById("escenario");
   var libro     = document.getElementById("libro");
@@ -187,7 +188,7 @@
      corte no cae en el mismo sitio en todos los ordenadores; lo que sí es
      igual en todos es que la primera va llena y la segunda nunca se queda
      en una palabra. */
-  function componer(cap, indice) {
+  function componer(cap, indice, fijo) {
     if (cap.entero) {
       cap.total = abierto ? 2 : 1;
       cap.paso = 0;
@@ -214,7 +215,15 @@
       : 0;
     var ajuste = 1;
 
-    if (!cap.libre && medida.total > LIMITE_PAGINAS) {
+    /* Con un cuerpo fijo —el del capítulo de referencia— no se toca la
+       letra: el capítulo ocupa las páginas que le hagan falta. */
+    if (fijo) {
+      ajuste = fijo;
+      aplicar_ajuste(copia, ajuste);
+      medida = medir_capitulo(copia, ancho, alto);
+    }
+
+    if (!fijo && !cap.libre && medida.total > LIMITE_PAGINAS) {
       /* El cuerpo más grande que todavía cabe en el pliego. */
       var cabe = AJUSTE_MINIMO, falta = 1;
       for (var n = 0; n < 7; n++) {
@@ -229,7 +238,7 @@
     }
 
     /* El resto que le toca a la última página, si es que hay más de una */
-    if (!cap.libre && medida.total === LIMITE_PAGINAS &&
+    if (!fijo && !cap.libre && medida.total === LIMITE_PAGINAS &&
         llenado_final(copia, alto) < alto * MINIMO_ULTIMA) {
       for (var e = ajuste + PASO_CRECER; e <= AJUSTE_MAXIMO + 1e-9; e += PASO_CRECER) {
         aplicar_ajuste(copia, e);
@@ -245,6 +254,7 @@
 
     cap.paso = medida.paso;
     cap.total = medida.total;
+    cap.ajuste = ajuste;
 
     copia.style.setProperty("--cabecera-alto", cabecera + "px");
     copia.hidden = estabaOculta;
@@ -271,8 +281,15 @@
     var porPliego = abierto ? 2 : 1;
     var numero = 1;
 
+    /* Toda la letra del libro va al cuerpo del capítulo de referencia
+       (el III): ese se compone primero y los demás heredan su medida. */
+    var ref = -1;
+    capitulos.forEach(function (cap, i) { if (cap.id === CAPITULO_REFERENCIA) ref = i; });
+    if (ref >= 0) componer(capitulos[ref], ref);
+    var cuerpo = ref >= 0 ? capitulos[ref].ajuste : null;
+
     capitulos.forEach(function (cap, i) {
-      componer(cap, i);
+      if (i !== ref) componer(cap, i, cap.libre ? null : cuerpo);
       cap.primera = numero;
       numero += Math.ceil(cap.total / porPliego) * porPliego;
     });
