@@ -14,7 +14,7 @@
 
   --display: "Playfair Display", "Iowan Old Style", Georgia, serif;
   --texto:   "EB Garamond", Georgia, "Times New Roman", serif;
-  --mano:    "Felipa", "Segoe Print", "Bradley Hand", cursive;
+  --mano:    "Ephesis", "Segoe Print", "Bradley Hand", cursive;
 
   --margen:     clamp(1.25rem, 4vw, 4.5rem);
   --riel:       0px;
@@ -1181,12 +1181,12 @@ a{ color: inherit; }
 .pergamino .portadilla__numero{
   font-family: var(--mano);
   font-style: normal;
-  font-size: 1.25em;
+  font-size: calc(1.5em * var(--pergamino-escala, 1));
   color: #2e1d0f;
 }
 .pergamino .portadilla__titulo{
   font-family: var(--mano);
-  font-size: calc(clamp(1.6rem, 8cqw, 2.9rem) * var(--ajuste, 1));
+  font-size: calc(clamp(2rem, 9.6cqw, 3.5rem) * var(--ajuste, 1) * var(--pergamino-escala, 1));
   line-height: 1.15;
   letter-spacing: 0;
   word-spacing: .08em;
@@ -1207,15 +1207,15 @@ a{ color: inherit; }
   margin-block: auto;
   padding-top: 1em;
   font-family: var(--mano);
-  font-size: max(.95em, min(4.6cqw, calc(var(--pagina-alto, 40rem) * .031)));
+  font-size: calc(max(1.15em, min(5.6cqw, calc(var(--pagina-alto, 40rem) * .038))) * var(--pergamino-escala, 1));
   word-spacing: .18em;
   color: #1f1208;
 }
-.pergamino__texto p{ margin: 0 0 .9em; line-height: 1.5; text-wrap: pretty; }
+.pergamino__texto p{ margin: 0 0 .8em; line-height: 1.45; text-wrap: pretty; }
 /* La tinta no es uniforme: se come un poco el papel y carga más en unos
    sitios que en otros */
 .pergamino .portadilla,
-.pergamino__texto{ filter: url(#tinta); -webkit-text-stroke: .014em currentColor; }
+.pergamino__texto{ filter: url(#tinta); -webkit-text-stroke: .01em currentColor; }
 .pergamino .botella{ margin-top: .3em; }
 /* Subrayado a mano alzada, como un trazo de pluma: entra a la izquierda
    casi sin tocar el papel y va cargando tinta hasta acabar grueso. */
