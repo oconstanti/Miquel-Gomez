@@ -20,6 +20,7 @@
   var AJUSTE_MAXIMO = 1.3;           // ni sube de aquí
   var MINIMO_ULTIMA = .3;            // la última página, al menos así de llena
   var PASO_CRECER = .03;             // a qué saltos se prueba a subir el cuerpo
+  var CAPITULO_REFERENCIA = "capitulo-3"; // su cuerpo de letra manda en todo el libro
 
   var escenario = document.getElementById("escenario");
   var libro     = document.getElementById("libro");
@@ -46,6 +47,7 @@
       video: el.getAttribute("data-video"),
       tema: el.getAttribute("data-tema"),
       libre: el.getAttribute("data-paginas") === "libres",
+      propio: el.getAttribute("data-cuerpo") === "propio",
       fondoRuta: null,
       entero: el.classList.contains("capitulo--entero"),
       flujo: el.querySelector(".flujo"),
@@ -97,6 +99,15 @@
     numero.className = "pagina__folio";
     pagina.appendChild(numero);
 
+    /* En las fichas de libros, aviso de que hay más en la página siguiente */
+    var mas = document.createElement("button");
+    mas.type = "button";
+    mas.className = "pagina__mas";
+    mas.hidden = true;
+    mas.innerHTML = '<span class="pagina__mas-signo" aria-hidden="true"></span>' +
+                    '<span class="pagina__mas-texto">Más traducciones publicadas</span>';
+    pagina.appendChild(mas);
+
     /* Una copia del texto de cada capítulo; solo se ve la que toca */
     var copias = [];
     capitulos.forEach(function (cap, i) {
@@ -113,7 +124,7 @@
 
     return {
       el: pagina, lienzo: lienzo, video: video, fuente: null, calcado: null, velo: velo, ventana: ventana,
-      sombra: sombra, numero: numero, copias: copias, mitad: null, señal: null
+      sombra: sombra, numero: numero, mas: mas, copias: copias, mitad: null, señal: null
     };
   }
 
@@ -195,7 +206,7 @@
      corte no cae en el mismo sitio en todos los ordenadores; lo que sí es
      igual en todos es que la primera va llena y la segunda nunca se queda
      en una palabra. */
-  function componer(cap, indice) {
+  function componer(cap, indice, fijo) {
     if (cap.entero) {
       cap.total = abierto ? 2 : 1;
       cap.paso = 0;
@@ -222,7 +233,15 @@
       : 0;
     var ajuste = 1;
 
-    if (!cap.libre && medida.total > LIMITE_PAGINAS) {
+    /* Con un cuerpo fijo —el del capítulo de referencia— no se toca la
+       letra: el capítulo ocupa las páginas que le hagan falta. */
+    if (fijo) {
+      ajuste = fijo;
+      aplicar_ajuste(copia, ajuste);
+      medida = medir_capitulo(copia, ancho, alto);
+    }
+
+    if (!fijo && !cap.libre && medida.total > LIMITE_PAGINAS) {
       /* El cuerpo más grande que todavía cabe en el pliego. */
       var cabe = AJUSTE_MINIMO, falta = 1;
       for (var n = 0; n < 7; n++) {
@@ -237,7 +256,7 @@
     }
 
     /* El resto que le toca a la última página, si es que hay más de una */
-    if (!cap.libre && medida.total === LIMITE_PAGINAS &&
+    if (!fijo && !cap.libre && medida.total === LIMITE_PAGINAS &&
         llenado_final(copia, alto) < alto * MINIMO_ULTIMA) {
       for (var e = ajuste + PASO_CRECER; e <= AJUSTE_MAXIMO + 1e-9; e += PASO_CRECER) {
         aplicar_ajuste(copia, e);
@@ -253,6 +272,7 @@
 
     cap.paso = medida.paso;
     cap.total = medida.total;
+    cap.ajuste = ajuste;
 
     copia.style.setProperty("--cabecera-alto", cabecera + "px");
     copia.hidden = estabaOculta;
@@ -279,8 +299,17 @@
     var porPliego = abierto ? 2 : 1;
     var numero = 1;
 
+    /* Toda la letra del libro va al cuerpo del capítulo de referencia
+       (el III): ese se compone primero y los demás heredan su medida.
+       Quedan fuera el de las fichas (data-paginas="libres") y los que
+       llevan data-cuerpo="propio", que se ajustan solos a su pliego. */
+    var ref = -1;
+    capitulos.forEach(function (cap, i) { if (cap.id === CAPITULO_REFERENCIA) ref = i; });
+    if (ref >= 0) componer(capitulos[ref], ref);
+    var cuerpo = ref >= 0 ? capitulos[ref].ajuste : null;
+
     capitulos.forEach(function (cap, i) {
-      componer(cap, i);
+      if (i !== ref) componer(cap, i, cap.libre || cap.propio ? null : cuerpo);
       cap.primera = numero;
       numero += Math.ceil(cap.total / porPliego) * porPliego;
     });
@@ -435,6 +464,7 @@
       capa.lienzo.style.backgroundImage = "";
       ponerVideo(capa, null);
       capa.numero.textContent = "";
+      capa.mas.hidden = true;
       return;
     }
 
@@ -449,6 +479,10 @@
 
     capa.copias.forEach(function (c, i) { c.hidden = vacia || i !== ref.cap; });
     capa.numero.textContent = vacia ? "" : cap.primera + ref.pag;
+    /* En la última página que se ve (la derecha, con el libro abierto),
+       mientras queden fichas por delante */
+    capa.mas.hidden = !(cap.libre && !vacia && ref.pag < cap.total - 1 &&
+                        (!abierto || ref.pag % 2 === 1));
 
     if (!vacia && !cap.entero) {
       capa.copias[ref.cap].style.transform = "translateX(" + (-ref.pag * cap.paso) + "px)";
@@ -639,6 +673,7 @@
   });
 
   libro.addEventListener("click", function (e) {
+    if (e.target.closest(".pagina__mas")) { pasar(1); return; }
     var boton = e.target.closest("[data-ir]");
     if (boton) irACapitulo(boton.getAttribute("data-ir"));
   });
