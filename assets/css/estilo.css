@@ -453,18 +453,18 @@ a{ color: inherit; }
 .pagina--vacia .pagina__folio{ display: none; }
 
 /* «Más traducciones publicadas»: un círculo con un + y el rótulo al lado,
-   debajo de las fichas, para que se vea que la estantería sigue */
+   arriba a la derecha, encima de los libros, para que se vea que la
+   estantería sigue */
 .pagina__mas{
   position: absolute;
-  bottom: calc(var(--marco-bajo) + var(--alto-caja) * .5);
-  left: 50%;
-  transform: translateX(-50%);
+  top: calc(var(--marco-alto) + var(--alto-caja));
+  right: var(--exterior);
   z-index: 5;
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: .85rem;
-  padding: .4rem .6rem;
+  padding: .4rem 0 .4rem .6rem;
   background: none;
   border: 0;
   font-family: var(--texto);
@@ -475,7 +475,18 @@ a{ color: inherit; }
   color: var(--papel-rojo);
   cursor: pointer;
 }
-.libro--abierto .pagina--mitad-derecha .pagina__mas{ left: calc((var(--interior) + 100% - var(--exterior)) / 2); }
+.libro--sencillo .pagina__mas{ right: var(--margen); }
+/* En el móvil no cabe al lado de la portadilla: va debajo de los libros */
+@media (max-width: 600px){
+  .libro--sencillo .pagina__mas{
+    top: auto;
+    bottom: calc(var(--marco-bajo) + var(--alto-caja) * .5);
+    right: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: .4rem .6rem;
+  }
+}
 .pagina__mas[hidden]{ display: none; }
 .pagina__mas-signo{
   position: relative;
@@ -504,12 +515,6 @@ a{ color: inherit; }
 .pagina__mas:hover .pagina__mas-signo{ transform: rotate(90deg); background: var(--papel-rojo); color: #fdfcfa; }
 .pagina__mas:hover .pagina__mas-texto{ border-bottom-color: var(--papel-rojo); }
 .pagina__mas:hover{ color: var(--papel-rojo); }
-/* En pantallas bajas no queda sitio debajo de las fichas: baja al margen,
-   a la altura del folio, y la pista de las flechas se aparta mientras */
-@media (max-height: 860px){
-  .pagina__mas{ bottom: calc(var(--marco-bajo) - 2.2rem); }
-  .con-mas .pista{ visibility: hidden; }
-}
 .pagina__mas:focus-visible{ outline: 2px solid var(--papel-rojo); outline-offset: 4px; }
 
 /* ───────── La caja de texto ───────── */

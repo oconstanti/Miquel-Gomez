@@ -529,10 +529,6 @@
     rotulo.textContent = capitulos[pl.cap].rotulo;
     /* Los marcos se aclaran cuando el pliego es de papel blanco */
     document.body.classList.toggle("en-papel", capitulos[pl.cap].tema === "papel");
-    /* ¿Quedan fichas de libros más allá de este pliego? */
-    var capEst = capitulos[pl.cap];
-    document.body.classList.toggle("con-mas",
-      capEst.libre && pl.base + (abierto ? 2 : 1) < capEst.total);
     document.body.classList.toggle(
       "en-portada",
       capitulos[pl.cap].tema === "papel" && capitulos[pl.cap].entero
